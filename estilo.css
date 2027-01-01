@@ -29,6 +29,19 @@ body.sem3d #ceu { background: radial-gradient(70% 45% at 50% 28%, #0b4dff66, tra
 #trilha button.aqui::before { background: #fff; scale: 1.5; box-shadow: 0 0 14px 2px var(--ciano); }
 #onde { margin-top: 12px; color: var(--apoio); font-size: 13px; font-weight: 600; }
 
+/* som: com texto na primeira tela, so o icone depois */
+#som { position: absolute; right: var(--lado); top: calc(26px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 11px; border: 1.5px solid #ffffff38; border-radius: 22px; color: var(--tinta); background: #0c1220cc; font: 600 14px/1 Montserrat, system-ui, sans-serif; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: border-color .3s, color .3s; }
+#som[hidden] { display: none; }
+#som svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#som .caixa { fill: currentColor; }
+#som .onda { display: none; }
+#som.ligado { color: var(--verde); border-color: #1bfa9080; }
+#som.ligado .onda { display: inline; animation: onda 1.4s ease-in-out infinite; }
+#som.ligado .corte { display: none; }
+@keyframes onda { 50% { opacity: .35; } }
+body:not(.inicio) #som { width: 44px; padding: 0; justify-content: center; }
+body:not(.inicio) #som span { display: none; }
+
 /* paradas */
 .parada { position: fixed; z-index: 2; left: var(--lado); right: var(--lado); bottom: calc(112px + env(safe-area-inset-bottom)); visibility: hidden; }
 .parada.viva { visibility: visible; }

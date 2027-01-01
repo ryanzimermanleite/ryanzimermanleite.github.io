@@ -34,7 +34,7 @@
     if (!cenario) return;
     var W = innerWidth, H = innerHeight;
     if (W > 820 && W > H) { cenario.enquadrar({ x: .74, y: .5, w: .47, h: .84 }, direto); return; }
-    var topo = $("#topo").getBoundingClientRect().bottom + 6, base = paradas[atual].getBoundingClientRect().top - 12, h = Math.max(150, base - topo);
+    var topo = (atual ? $("#topo") : $("#som")).getBoundingClientRect().bottom + 6, base = paradas[atual].getBoundingClientRect().top - 12, h = Math.max(150, base - topo);
     document.body.style.setProperty("--base", base + "px");
     cenario.enquadrar({ x: .5, y: (topo + h / 2) / H, w: .97, h: h / H }, direto);
   }
@@ -53,6 +53,8 @@
     andado.style.transform = "scaleX(" + i / (paradas.length - 1) + ")";
     pontos.forEach(function (b, k) { b.className = k < i ? "foi" : k === i ? "aqui" : ""; });
     if (cenario) cenario.ir(i, direto);
+    document.body.classList.toggle("inicio", i === 0);
+    if (window.Som) window.Som.vai(entra.dataset.obj, direto ? 0 : 1.085);
     enquadra(direto);
 
     var passos = [].slice.call(entra.querySelectorAll(".passo")), espera = direto ? 350 : cenario ? 1180 : 420;
@@ -76,7 +78,7 @@
   segue.addEventListener("click", avanca);
   volta.addEventListener("click", function () { ir(atual - 1); });
   addEventListener("keydown", function (e) {
-    if (e.target.closest("a, button") && (e.key === " " || e.key === "Enter")) return;
+    if (e.target.closest && e.target.closest("a, button") && (e.key === " " || e.key === "Enter")) return;
     if (["ArrowRight", "ArrowDown", " ", "Enter", "PageDown"].indexOf(e.key) >= 0) { e.preventDefault(); avanca(); }
     if (["ArrowLeft", "ArrowUp", "PageUp"].indexOf(e.key) >= 0) { e.preventDefault(); ir(atual - 1); }
   });
