@@ -100,27 +100,31 @@
   }
   window.motorDeSom = motorDeSom;
 
-  /* ---------- botao e ligacao com a viagem ---------- */
-  var ctx = null, motor = null, relogio = 0, aqui = "partida", botao = null;
-  function ligado() { return !!motor; }
-  function mostra() { botao.classList.toggle("ligado", ligado()); botao.setAttribute("aria-pressed", ligado()); botao.setAttribute("aria-label", ligado() ? "Desligar o som" : "Ligar o som"); botao.querySelector("span").textContent = ligado() ? "Som ligado" : "Ligar o som"; }
-  function liga() {
-    var C = window.AudioContext || window.webkitAudioContext; if (!C) { botao.hidden = true; return; }
-    ctx = ctx || new C(); ctx.resume();
-    motor = motorDeSom(ctx); var t = ctx.currentTime + .08;
-    motor.comeca(t); motor.toque(t); motor.parada(aqui, t + .25);
-    var bate = function () { if (motor && ctx.state === "running") motor.agenda(ctx.currentTime + 1.2); }; bate(); relogio = setInterval(bate, 250);
+  /* ---------- botao e ligacao com a viagem ----------
+     O som ja vem ligado. O navegador so libera audio depois do primeiro toque,
+     entao ele comeca sozinho quando pode e, se nao puder, no primeiro toque ou tecla. */
+  var Contexto = window.AudioContext || window.webkitAudioContext, botao = document.getElementById("som");
+  if (!Contexto) { botao.hidden = true; return; }
+  var ctx = null, motor = null, relogio = 0, quer = true, ultima = { nome: "partida", voo: 0, hora: 0 };
+
+  function mostra() { botao.classList.toggle("ligado", quer); botao.setAttribute("aria-pressed", quer); botao.setAttribute("aria-label", quer ? "Desligar o som" : "Ligar o som"); botao.querySelector("span").textContent = quer ? "Som ligado" : "Ligar o som"; }
+  function bate() { if (motor && ctx.state === "running") motor.agenda(ctx.currentTime + 1.2); }
+  function comeca() {
+    if (!quer || motor || ctx.state !== "running") return;
+    motor = motorDeSom(ctx); var t = ctx.currentTime + .05, falta = ultima.voo - (performance.now() - ultima.hora) / 1000;
+    motor.comeca(t); if (falta > .5) motor.voo(t); motor.parada(ultima.nome, t + Math.max(.15, falta));
+    bate(); clearInterval(relogio); relogio = setInterval(bate, 250);
   }
-  function desliga() { clearInterval(relogio); var m = motor; motor = null; m.cala(ctx.currentTime); setTimeout(function () { if (!motor) ctx.suspend(); }, 320); }
+  function tenta() { if (!quer || motor) return; ctx = ctx || new Contexto(); var p = ctx.resume(); if (p && p.then) p.then(comeca, function () {}); comeca(); }
+  function desliga() { clearInterval(relogio); var m = motor; motor = null; if (m) m.cala(ctx.currentTime); setTimeout(function () { if (ctx && !motor) ctx.suspend(); }, 320); }
 
   window.Som = {
     /* voo = segundos ate o objeto aparecer; 0 quando a pagina abre direto na parada */
-    vai: function (nome, voo) { aqui = nome; if (!motor) return; var t = ctx.currentTime + .03; if (voo) motor.voo(t); motor.parada(nome, t + voo); }
+    vai: function (nome, voo) { ultima = { nome: nome, voo: voo, hora: performance.now() }; if (!motor) return; var t = ctx.currentTime + .03; if (voo) motor.voo(t); motor.parada(nome, t + voo); }
   };
 
-  botao = document.getElementById("som");
-  if (!window.AudioContext && !window.webkitAudioContext) { botao.hidden = true; return; }
-  botao.addEventListener("click", function () { if (ligado()) desliga(); else liga(); mostra(); });
+  ["touchend", "pointerup", "click", "keydown"].forEach(function (e) { document.addEventListener(e, function (ev) { if (ev.target.closest && ev.target.closest("#som")) return; tenta(); }, true); });
+  botao.addEventListener("click", function () { quer = !quer; if (quer) tenta(); else desliga(); mostra(); });
   document.addEventListener("visibilitychange", function () { if (!ctx || !motor) return; if (document.hidden) ctx.suspend(); else ctx.resume(); });
-  mostra();
+  mostra(); tenta();
 })();
