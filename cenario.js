@@ -211,6 +211,45 @@
     } };
   };
 
+  OBJ.ezr = function () {
+    var g = new T.Group(), maq = new T.Group(), metal = solido(0x2a3a5c, .6, .35), claro = solido(0x6f86ad, .5, .4);
+    /* estrutura da impressora */
+    [-1, 1].forEach(function (s) { maq.add(caixa(.16, 3, .16, metal, s * 1.35, .1, -.35)); });
+    maq.add(caixa(2.86, .16, .2, metal, 0, 1.62, -.35), caixa(3, .34, 1.9, metal, 0, -1.6, 0), caixa(.62, .2, .04, liso(CIANO), .95, -1.6, .96));
+    var mesa = new T.Group(); mesa.add(caixa(2, .08, 1.5, claro, 0, -1.28, 0), malha(new T.PlaneGeometry(1.9, 1.4), liso(0x0b1a33), 0, -1.235, 0)); mesa.children[1].rotation.x = -PI / 2; maq.add(mesa);
+    var trilho = new T.Group(); trilho.add(caixa(2.8, .12, .14, claro, 0, 0, -.35)); maq.add(trilho);
+    var bico = new T.Group(); bico.add(caixa(.42, .44, .44, claro, 0, .36, 0), caixa(.3, .1, .03, liso(VERDE), 0, .38, .23));
+    var ponta = malha(new T.ConeGeometry(.12, .2, 20), solido(0xd9932b, .8, .3), 0, .1, 0); ponta.rotation.x = PI; bico.add(ponta);
+    var brasa = brilho(0xffb050, .7, .95); bico.add(brasa); trilho.add(bico);
+    /* o foguete so existe abaixo do corte, que sobe camada por camada */
+    var corte = new T.Plane(new T.Vector3(0, -1, 0), 0), BASE = -1.23, ALTO = 2.3;
+    function tinta(cor, luz) { return new T.MeshStandardMaterial({ color: cor, roughness: .5, metalness: .1, emissive: luz, side: T.DoubleSide, clippingPlanes: [corte] }); }
+    var fog = new T.Group(), branco = tinta(0x9fb4d6, 0x0c1830), verm = tinta(0xe02436, 0x400810), azul = tinta(0x1f5bff, 0x06186a);
+    var perfil = [[.0, .22], [.3, .22], [.4, .5], [.46, .85], [.42, 1.3], [.32, 1.62]].map(function (p) { return new T.Vector2(p[0], p[1]); });
+    var ogiva = [[.32, 1.62], [.22, 1.92], [.1, 2.16], [.0, 2.28]].map(function (p) { return new T.Vector2(p[0], p[1]); });
+    fog.add(new T.Mesh(new T.LatheGeometry(perfil, 40), branco), new T.Mesh(new T.LatheGeometry(ogiva, 40), verm), malha(new T.CylinderGeometry(.2, .28, .22, 30), azul, 0, .11, 0));
+    var asa = new T.Shape(); asa.moveTo(0, .78); asa.lineTo(.48, .28); asa.lineTo(.48, 0); asa.lineTo(0, .3);
+    for (var i = 0; i < 3; i++) { var p = new T.Group(), a = new T.Mesh(new T.ExtrudeGeometry(asa, { depth: .08, bevelEnabled: false }), verm); a.position.set(.32, 0, -.04); p.add(a); p.rotation.y = i * 2 * PI / 3 + .5; fog.add(p); }
+    [0, PI].forEach(function (r) { var j = new T.Group(), c = malha(new T.TorusGeometry(.15, .045, 10, 28), azul, 0, 1.12, .43); c.rotation.x = -.06; j.add(c, malha(new T.CircleGeometry(.14, 28), new T.MeshBasicMaterial({ color: CIANO, toneMapped: false, clippingPlanes: [corte] }), 0, 1.12, .455)); j.rotation.y = r; fog.add(j); });
+    fog.position.y = BASE; maq.add(fog);
+    var camada = anel(.5, .018, [0xffb050, 0xffe0a0]); camada.rotation.x = PI / 2; maq.add(camada);
+    maq.position.y = -.85; maq.scale.setScalar(.98); maq.rotation.x = .1; g.add(maq);
+    var logo = placa(2.5, 1.5, .18, new T.MeshBasicMaterial({ map: img("img/ezr.jpg"), toneMapped: false })); logo.position.set(0, 1.98, .5); g.add(logo);
+    var fotos = ["ezr-dragao", "ezr-cachorro"].map(function (n, i) { var f = new T.Group(), s = i ? 1 : -1, m = placa(1.35, 1.8, .14, new T.MeshBasicMaterial({ map: img("img/" + n + ".jpg"), toneMapped: false })); var b = placa(1.43, 1.88, .17, liso(i ? VERDE : CIANO)); b.position.z = -.02; f.add(b, m); f.lado = s; g.add(f); return f; });
+    var halo = brilho(AZUL, 8, .3); halo.position.z = -1.6; g.add(halo);
+    var v = new T.Vector3();
+    return { g: g, vive: function (t) {
+      maq.scale.setScalar(Math.max(.001, .98 * chega(t / .9))); logo.scale.setScalar(Math.max(.001, pulo((t - .25) / .8))); logo.rotation.y = Math.sin(t * .8) * .16; logo.position.y = 1.98 + Math.sin(t * 1.1) * .05;
+      fotos.forEach(function (f, i) { var q = chega((t - .5 - i * .2) / .9); f.position.set(f.lado * (2.28 + (1 - q) * 4), -.45 + Math.sin(t * .9 + i * 2) * .1, .75); f.rotation.y = -f.lado * .3 + Math.sin(t * .6 + i) * .06; });
+      var c = (Math.max(0, t - .5) + .6) % 9, k = Math.min(1, c / 6), y = BASE + k * ALTO, feito = k >= 1;
+      fog.rotation.y = feito ? (c - 6) * 1.2 : 0;
+      trilho.position.y = feito ? y + .2 + Math.min(.25, (c - 6) * .3) : y; var r = .42 * (1 - Math.max(0, k - .6) * 2.2);
+      bico.position.set(feito ? 1 : Math.sin(t * 7) * r, 0, feito ? 0 : Math.cos(t * 7) * r * .5); brasa.material.opacity = feito ? 0 : .7 + Math.random() * .3;
+      camada.visible = !feito; camada.position.y = y; camada.scale.setScalar(Math.max(.05, r / .42));
+      g.updateMatrixWorld(); v.set(0, y, 0); maq.localToWorld(v); corte.constant = v.y;
+    } };
+  };
+
   OBJ.hub = function () {
     var g = new T.Group(), nucleo = new T.Group();
     var areas = [["Diretoria", "#2c3a55"], ["RH", "#6c7c97"], ["Automação", "#f97316"], ["Contábil", "#dc2626"], ["Fiscal", "#c99700"], ["Pessoal", "#db2777"], ["Legalização", "#7c3aed"], ["Tributário", "#a0562a"], ["Financeiro", "#5c9a0c"], ["Interno", "#2563eb"], ["Clientes", "#15803d"], ["Atendimento", "#0e9fd8"]];
@@ -315,7 +354,7 @@
   window.criarCenario = function (canvas, nomes) {
     var render;
     try { render = new T.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: "high-performance" }); } catch (e) { return null; }
-    render.outputEncoding = T.sRGBEncoding; render.setClearColor(FUNDO);
+    render.outputEncoding = T.sRGBEncoding; render.setClearColor(FUNDO); render.localClippingEnabled = true;
     var cena = new T.Scene(); cena.fog = new T.Fog(FUNDO, 24, 62);
     var cam = new T.PerspectiveCamera(50, 1, .1, 160), SALTO = 40, MEIO = Math.tan(25 * PI / 180);
     cena.add(new T.HemisphereLight(0xcfe0ff, 0x0a1430, .75));
