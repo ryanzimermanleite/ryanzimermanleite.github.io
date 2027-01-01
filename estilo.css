@@ -72,7 +72,9 @@ body.sem3d #ceu { background: radial-gradient(70% 45% at 50% 28%, #0b4dff66, tra
 @media (hover: hover) { #segue:hover { background: linear-gradient(100deg, #2563ff, #00a3ee); } #volta:hover { background: #1a2540; } }
 
 .contatos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.contatos a { display: grid; place-items: center; min-height: 50px; padding: 8px 10px; border: 1.5px solid #ffffff38; border-radius: 14px; color: var(--tinta); background: #0c1220cc; font-size: 15px; text-align: center; text-decoration: none; }
+.contatos a { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 8px 10px; border: 1.5px solid #ffffff38; border-radius: 14px; color: var(--tinta); background: #0c1220cc; font-size: 15px; text-align: center; text-decoration: none; }
+.contatos svg { width: 20px; height: 20px; flex: none; fill: var(--ciano); }
+.contatos .forte svg { width: 24px; height: 24px; fill: currentColor; }
 .contatos .forte { grid-column: 1 / -1; min-height: 56px; border: 0; color: #00170b; background: var(--verde); font-size: 17px; }
 body.fim #segue { background: #0c1220cc; box-shadow: inset 0 0 0 1.5px #ffffff38; }
 

@@ -85,6 +85,25 @@
     } };
   };
 
+  OBJ.familia = function () {
+    var g = new T.Group();
+    var quadros = [["casal", CIANO, -1], ["filhos", VERDE, 1]].map(function (d) {
+      var q = new T.Group(), f = placa(2.72, 3.4, .22, new T.MeshBasicMaterial({ map: img("img/" + d[0] + ".jpg"), toneMapped: false })), b = placa(2.84, 3.52, .27, liso(d[1]));
+      b.position.z = -.03; q.add(b, f); var l = brilho(d[1], 6, .22); l.position.z = -.6; q.add(l); q.lado = d[2]; g.add(q); return q;
+    });
+    /* coracao entre as duas fotos e outros pequenos subindo */
+    var s = new T.Shape(); s.moveTo(0, -.9); s.bezierCurveTo(-.35, -.55, -1, -.15, -1, .35); s.bezierCurveTo(-1, .75, -.72, .95, -.48, .95); s.bezierCurveTo(-.24, .95, -.06, .8, 0, .6); s.bezierCurveTo(.06, .8, .24, .95, .48, .95); s.bezierCurveTo(.72, .95, 1, .75, 1, .35); s.bezierCurveTo(1, -.15, .35, -.55, 0, -.9);
+    var cg = new T.ExtrudeGeometry(s, { depth: .3, bevelEnabled: true, bevelSize: .09, bevelThickness: .09, bevelSegments: 5, curveSegments: 20 }); cg.center();
+    var cor = new T.Mesh(cg, solido(0xa30d28, .1, .35, 0x3a0410)); cor.position.set(0, -1.75, .9); g.add(cor);
+    var luz = brilho(0xff4d72, 2.4, .5); luz.position.set(0, -1.75, .6); g.add(luz);
+    var pg = new T.ShapeGeometry(s, 10), pequenos = []; for (var i = 0; i < 12; i++) { var m = malha(pg, new T.MeshBasicMaterial({ color: i % 3 ? 0xff5c7f : CIANO, transparent: true, side: T.DoubleSide, toneMapped: false })); m.x0 = ((i * 2.37) % 6) - 3; g.add(m); pequenos.push(m); }
+    return { g: g, vive: function (t) {
+      quadros.forEach(function (q, i) { var k = chega((t - i * .35) / 1); q.position.set(q.lado * (1.5 + (1 - k) * 5), .15 + q.lado * .1 + Math.sin(t * .9 + i * 2) * .07, (1 - k) * -3); q.rotation.set(0, -q.lado * .14 + Math.sin(t * .6 + i) * .05, -q.lado * .045); });
+      var bate = 1 + Math.pow(Math.max(0, Math.sin(t * 4.2)), 8) * .16, e = Math.max(.001, pulo((t - .9) / .8)); cor.scale.setScalar(.5 * e * bate); cor.rotation.y = Math.sin(t * 1.1) * .45; luz.material.opacity = e * (.35 + (bate - 1) * 2);
+      pequenos.forEach(function (m, i) { var f = (t * .13 + i / 12) % 1; m.position.set(m.x0 + Math.sin(t + i) * .18, -2.6 + f * 5.4, -.9 + (i % 3) * .2); m.scale.setScalar(.09 + (i % 4) * .025); m.rotation.z = Math.sin(t * 1.3 + i) * .3; m.material.opacity = Math.sin(f * PI) * .8 * chega(t - .8); });
+    } };
+  };
+
   OBJ.barbearia = function () {
     var g = new T.Group(), poste = new T.Group();
     var faixas = pintura(256, 256, function (x) {
@@ -336,7 +355,7 @@
   };
 
   OBJ.chegada = function () {
-    var g = new T.Group(), R = placa(2.5, 2.5, .4, new T.MeshBasicMaterial({ map: img("img/rzl.jpg"), toneMapped: false })); g.add(R);
+    var g = new T.Group(), R = malha(new T.CircleGeometry(1.84, 64), new T.MeshBasicMaterial({ map: img("img/foto.jpg"), toneMapped: false })); g.add(R);
     var aneis = [1.95, 2.3, 2.62, 2.9].map(function (r, i) { var a = anel(r, .05 - i * .011, i % 2 ? [VERDE, CIANO, AZUL] : [AZUL, CIANO, VERDE, LIMA]); g.add(a); return a; });
     var n = 260, p = new Float32Array(n * 3), c = new Float32Array(n * 3), k = new T.Color(), semente = []; for (var i = 0; i < n; i++) { semente.push([Math.random() * 2 * PI, Math.random(), .4 + Math.random() * .6]); k.set(CORES[i % 4]); c.set([k.r, k.g, k.b], i * 3); }
     var geo = new T.BufferGeometry(); geo.setAttribute("position", new T.BufferAttribute(p, 3)); geo.setAttribute("color", new T.BufferAttribute(c, 3));
